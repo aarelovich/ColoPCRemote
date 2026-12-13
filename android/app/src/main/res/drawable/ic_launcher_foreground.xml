@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A phone-shaped trackpad with a mouse pointer on it. Safe zone is the middle 66dp. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- phone body -->
+    <path android:fillColor="#3D7BFF"
+        android:pathData="M40,26h28a6,6 0,0 1,6 6v44a6,6 0,0 1,-6 6h-28a6,6 0,0 1,-6 -6v-44a6,6 0,0 1,6 -6z" />
+    <!-- screen (trackpad) -->
+    <path android:fillColor="#101624"
+        android:pathData="M39,32h30v36h-30z" />
+    <!-- keyboard bar -->
+    <path android:fillColor="#9DB8FF"
+        android:pathData="M44,72h20a2,2 0,0 1,0 4h-20a2,2 0,0 1,0 -4z" />
+    <!-- mouse pointer -->
+    <path android:fillColor="#FFFFFF" android:strokeColor="#101624" android:strokeWidth="1"
+        android:pathData="M48,38 L48,60 L53,55 L57,63 L60.5,61.5 L56.5,53.5 L63,53.5 Z" />
+</vector>

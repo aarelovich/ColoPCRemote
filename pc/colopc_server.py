@@ -13,7 +13,8 @@ Control:   phone connects over TCP to CONTROL_PORT and sends one command per lin
              U button     button up
              T text       type text (US layout)
              K name       press a special key (BACKSPACE, ENTER, ESC, TAB, UP, ...)
-             P            ping / heartbeat
+             P            ping / heartbeat (we answer "P", so the phone can
+                          detect a dead connection quickly)
 """
 
 import socket
@@ -131,7 +132,7 @@ def discovery_loop():
             sock.sendto(f"COLOPC_HERE {CONTROL_PORT}".encode(), addr)
 
 
-def handle_line(vi, line):
+def handle_line(vi, conn, line):
     cmd, _, arg = line.partition(" ")
     if cmd == "M":
         dx, dy = arg.split()
@@ -148,7 +149,8 @@ def handle_line(vi, line):
         vi.type_text(arg)
     elif cmd == "K":
         vi.special(arg)
-    # "P" (ping) needs no action: receiving it resets the timeout.
+    elif cmd == "P":
+        conn.sendall(b"P\n")
 
 
 def handle_client(vi, conn, addr):
@@ -167,7 +169,7 @@ def handle_client(vi, conn, addr):
                 line = raw.decode("utf-8", errors="replace").rstrip("\r")
                 if line:
                     try:
-                        handle_line(vi, line)
+                        handle_line(vi, conn, line)
                     except Exception as ex:
                         print(f"Bad command {line!r}: {ex}", flush=True)
     except (socket.timeout, OSError) as ex:

@@ -1,11 +1,16 @@
+# System service: starts at boot, before anyone logs in, so the phone can
+# also type the password on the login screen. Runs as the normal user
+# (not root); that user only needs to be in the 'input' group.
+# setup.sh fills in __USER__ and __DIR__ and installs this to /etc/systemd/system/.
 [Unit]
 Description=ColoPCRemote server (phone-controlled mouse and keyboard)
-After=graphical-session.target
+After=network.target
 
 [Service]
-ExecStart=/usr/bin/python3 %h/Documents/repos/ColoPCRemote/pc/colopc_server.py
+User=__USER__
+ExecStart=/usr/bin/python3 __DIR__/colopc_server.py
 Restart=always
 RestartSec=3
 
 [Install]
-WantedBy=default.target
+WantedBy=multi-user.target

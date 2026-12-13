@@ -7,8 +7,9 @@
 # The script calls sudo itself for the steps that need it. The rest has to run
 # as your own user, because it:
 #   - adds *the current user* ($USER) to the 'input' group, and
-#   - installs a systemd *user* service in the current user's home folder.
+#   - installs a boot-time service that runs the server *as the current user*.
 # Run as root, both of those would apply to root instead of you.
+# Safe to run again: every step can be repeated.
 set -e
 if [ "$(id -u)" -eq 0 ]; then
   echo "Error: this is running as root. Log in as your normal user and run:"
@@ -30,14 +31,18 @@ sudo udevadm control --reload-rules
 sudo udevadm trigger --name-match=uinput
 sudo usermod -aG input "$USER"
 
-echo "== Installing the systemd user service (starts at login)"
-mkdir -p "$HOME/.config/systemd/user"
-sed "s#%h/Documents/repos/ColoPCRemote/pc#$DIR#" "$DIR/colopc.service" \
-  > "$HOME/.config/systemd/user/colopc.service"
+echo "== Removing the old per-login (user) service, if present"
+systemctl --user disable --now colopc.service 2>/dev/null || true
+rm -f "$HOME/.config/systemd/user/colopc.service"
 systemctl --user daemon-reload
-systemctl --user enable colopc.service
+
+echo "== Installing the system service (starts at boot, works on the login screen)"
+sed -e "s#__USER__#$USER#" -e "s#__DIR__#$DIR#" "$DIR/colopc.service" \
+  | sudo tee /etc/systemd/system/colopc.service >/dev/null
+sudo systemctl daemon-reload
+sudo systemctl enable colopc.service
 
 echo
-echo "Done. Log out and back in (or reboot) so the new 'input' group applies."
-echo "The server will then start automatically. Check it with:"
-echo "  systemctl --user status colopc"
+echo "Done. Reboot so everything starts fresh."
+echo "The server will then start automatically at boot. Check it with:"
+echo "  systemctl status colopc"
